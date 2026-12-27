@@ -109,6 +109,8 @@ Use the same headers, periods and enumerated dimensions as [the fixture](data/or
 
 ## Model integration
 
+**[CPU model experiment](https://github.com/Djordje3002/FolioRAG/blob/main/docs/inference.md)** · The Qwen 2.5 1.5B example passed the source checks. The report compares the first and revised output contracts and shows the questions, source answers and any accepted summaries.
+
 The default answer uses a verified calculation and its metric definition. For generative RAG, start a local OpenAI-compatible server with JSON Schema output support and substitute its loaded model ID below.
 
 ```sh
