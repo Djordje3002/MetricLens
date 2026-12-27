@@ -31,6 +31,13 @@ class ModelContract(unittest.TestCase):
             self.assertEqual(result["generation"], "offline fallback")
             self.assertEqual(result["answer"], "baseline")
 
+    def test_model_must_cover_the_primary_source(self):
+        with patch("model.complete", return_value={"other": "Unrelated text."}):
+            result = synthesize("why", {"status": "answered", "answer": "draft",
+                                        "evidence": [self.source]}, "fixture")
+            self.assertEqual(result["generation"], "offline fallback")
+            self.assertNotIn("model_summary", result)
+
     def test_real_http_transport_with_fixture(self):
         contract = self
         captured = {}
@@ -39,7 +46,7 @@ class ModelContract(unittest.TestCase):
             def do_POST(self):
                 captured["url"] = self.path
                 captured["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                content = json.dumps({"claims": [contract.claim]})
+                content = json.dumps({"S1": contract.claim["sentence"]})
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(json.dumps({"choices": [{"message": {"content": content}}]}).encode())
@@ -57,4 +64,5 @@ class ModelContract(unittest.TestCase):
             worker.join(timeout=5)
         self.assertEqual(captured["url"], "/v1/chat/completions")
         self.assertEqual(captured["body"]["model"], "fixture")
+        self.assertEqual(captured["body"]["response_format"]["type"], "json_schema")
         self.assertEqual(result["model_summary"], "Throughput was 53 items. [S1]")
