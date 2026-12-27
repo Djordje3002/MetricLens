@@ -4,6 +4,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    timeout-minutes: 8
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -18,10 +19,10 @@ jobs:
       - run: python -m unittest discover -v
       - run: python app.py evaluate
       - run: python app.py ask
-      - name: Check example responses
+      - name: Validate offline demo against the pipeline
+        run: python preview.py --check
+      - name: Exercise offline and live interfaces in Chrome
+        if: matrix.python == '3.11'
         run: |
-          python - <<'PY'
-          from preview import traces, encode
-          for q, row in traces().items():
-              print("DEMO=" + encode([q, row]))
-          PY
+          python -m pip install playwright==1.55.0
+          python browser_check.py

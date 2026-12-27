@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetricLens · Analytics RAG</title>
+<style>
+:root{color-scheme:dark;--accent:#b3a3ff;--text:#f3f5fb;--muted:#a6acbf;--line:#2c3344;--panel:#161c29;--base:#0e121b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+body:before{content:"";position:absolute;inset:0 0 auto;height:460px;pointer-events:none;z-index:-1;
+background:radial-gradient(ellipse at 80% -20%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%)}
+main,nav{width:min(1160px,92%);margin:auto}
+nav,.row,.label,form,.inline{display:flex;align-items:center;gap:12px}
+nav,.row{justify-content:space-between}
+nav{padding:25px 0;border-bottom:1px solid var(--line)}
+nav strong{font-size:20px;letter-spacing:-1px}
+nav a{color:var(--text);font-size:14px;text-decoration:none}
+nav a:hover{color:var(--accent)}
+#mode{margin-left:auto;margin-right:16px}
+h1{font-size:clamp(32px,4.6vw,60px);letter-spacing:-.055em;line-height:1.1;font-weight:550;margin:13px 0}
+h2{font-size:19px;letter-spacing:-.03em;margin:0}
+p{margin:6px 0;color:var(--muted)}
+header{margin:46px 0 25px}
+.label,.mono,code,summary,pre{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.label,summary{text-transform:uppercase;letter-spacing:.12em}
+.label,.tag,summary{color:var(--accent)}
+.mark{width:22px;height:22px;display:inline-block;background:repeating-linear-gradient(115deg,var(--accent) 0 4px, transparent 4px 7px);border-radius:6px}
+button,input,select{font:inherit;padding:12px 15px;background:var(--panel);color:var(--text);border-radius:9px;border:1px solid var(--line);min-width:0}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+form{margin:18px 0;padding:7px;background:var(--panel);border:1px solid #3e475e;border-radius:14px}
+input{flex:1;border:0}
+button.primary{font-weight:650;color:#101521;background:var(--accent);border:0;padding-inline:24px}
+button[disabled]{opacity:.55;cursor:progress}
+select{width:100%;max-width:720px;font-size:16px}
+.tools{margin-bottom:25px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.stack{display:grid;gap:17px;align-content:start;min-width:0}
+.answer{white-space:pre-line;font-size:18px;letter-spacing:-.015em;margin:16px 0 0;line-height:1.65}
+.ribbon{display:flex;gap:9px;flex-wrap:wrap;align-items:center;color:var(--muted);margin:10px 0}
+.tag{background:#0e121b;border-radius:6px;padding:3px 8px}
+hr{border:0;border-top:1px solid var(--line);margin:19px 0}
+.bar{height:7px;border-radius:5px;background:#2c3341;margin:9px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:5px;transform-origin:left;animation:fill .5s ease-out}
+@keyframes fill{from{transform:scaleX(0)}}
+.small{color:var(--muted);font-size:13px}
+.source{border-top:1px solid var(--line);padding:16px 0 0;margin-top:16px}
+pre{padding:16px;border-radius:9px;background:var(--base);max-height:440px;overflow:auto;white-space:pre-wrap;color:#dce2f4}
+summary{padding:4px 0}
+article,div,section,h2,pre,p{overflow-wrap:anywhere;min-width:0}
+footer{margin:25px 0 55px;line-height:1.7}
+#warning{color:#ffbf86}
+[hidden]{display:none!important}
+@media(max-width:780px){.grid{grid-template-columns:100%}.panel{padding:17px}.inline{align-items:stretch;flex-direction:column}#mode{display:none}header{margin-top:29px}.answer{font-size:16px}nav{padding:16px 0}form{align-items:stretch;flex-direction:column}input{font-size:16px}button{font-size:15px}select{text-overflow:ellipsis}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="mark"></div><strong>MetricLens</strong><span class="label" id="mode"></span>
+<a href="https://github.com/Djordje3002/MetricLens">View source ↗</a></nav>
+<main>
+<header><span class="label">Analytics RAG</span>
+<h1>Show the work behind the number.</h1><p id="intro"></p></header>
+<section class="tools">
+<form hidden><input aria-label="Question" maxlength="480" required><button class="primary">Run query ↗</button></form>
+<div class="inline"><label for="examples" class="label">Examples</label><select id="examples"></select></div>
+<p role="alert" id="warning"></p>
+</section>
+<section id="result" aria-live="polite" class="grid"></section>
+<footer class="small">Amounts use integer cents. Each result is independently recomputed from the contributing orders.<br>MetricLens · Synthetic data · <span id="origin"></span></footer>
+</main>
+<script id="records" type="application/json">{"Net sales by region in February":{"status":"answered","answer":"North · Net sales = 265.00 USD [Q1]\nSouth · Net sales = 124.10 USD [Q2]\nWest · Net sales = 382.00 USD [Q3]\nCompleted order value less refunds. Canceled orders contribute nothing. Refunds are assigned to the original order month. [D1]","evidence":[{"id":"D1","title":"Net sales","text":"Completed order value less refunds. Canceled orders contribute nothing. Refunds are assigned to the original order month."},{"id":"Q1","title":"North","text":"North · Net sales = 265.00 USD","location":"Orders B01, B03, B04"},{"id":"Q2","title":"South","text":"South · Net sales = 124.10 USD","location":"Orders B02, B05"},{"id":"Q3","title":"West","text":"West · Net sales = 382.00 USD","location":"Orders B06, B07, B08"}],"trace":{"retrieved":[{"id":"net_sales","match":"net sales","score":4},{"id":"aov","match":"","score":0.5208},{"id":"gross_sales","match":"","score":0.5}],"plan":{"metric":"net_sales","group":"region","month":"2026-02","region":null,"channel":null},"route":"alias","sql":"SELECT region AS bucket, SUM(gross_cents - refund_cents) AS n, 100 AS d,\n       GROUP_CONCAT(id) AS lineage FROM orders\nWHERE status = ? AND month = ?\nGROUP BY 1 ORDER BY 1","parameters":["paid","2026-02"],"rows":[{"bucket":"North","value":"265.00 USD","numerator":26500,"denominator":100,"orders":["B01","B03","B04"]},{"bucket":"South","value":"124.10 USD","numerator":12410,"denominator":100,"orders":["B02","B05"]},{"bucket":"West","value":"382.00 USD","numerator":38200,"denominator":100,"orders":["B06","B07","B08"]}],"verified":true}},"Refund rate by month":{"status":"answered","answer":"2026-01 · Refund rate = 22.50% [Q1]\n2026-02 · Refund rate = 2.52% [Q2]\n2026-03 · Refund rate = 18.41% [Q3]\nRefunded dollars divided by gross sales across completed orders. Zero gross sales leaves the rate undefined. [D1]","evidence":[{"id":"D1","title":"Refund rate","text":"Refunded dollars divided by gross sales across completed orders. Zero gross sales leaves the rate undefined."},{"id":"Q1","title":"2026-01","text":"2026-01 · Refund rate = 22.50%","location":"Orders A01, A02, A03, A04, A05, A06, A07"},{"id":"Q2","title":"2026-02","text":"2026-02 · Refund rate = 2.52%","location":"Orders B01, B02, B03, B04, B05, B06, B07, B08"},{"id":"Q3","title":"2026-03","text":"2026-03 · Refund rate = 18.41%","location":"Orders C01, C02, C03, C04, C05, C06, C07, C08"}],"trace":{"retrieved":[{"id":"refund_rate","match":"refund rate","score":4.1333},{"id":"orders","match":"","score":0.0769},{"id":"net_sales","match":"","score":0.0625}],"plan":{"metric":"refund_rate","group":"month","month":null,"region":null,"channel":null},"route":"alias","sql":"SELECT month AS bucket, 100 * SUM(refund_cents) AS n, SUM(gross_cents) AS d,\n       GROUP_CONCAT(id) AS lineage FROM orders\nWHERE status = ?\nGROUP BY 1 ORDER BY 1","parameters":["paid"],"rows":[{"bucket":"2026-01","value":"22.50%","numerator":900000,"denominator":40000,"orders":["A01","A02","A03","A04","A05","A06","A07"]},{"bucket":"2026-02","value":"2.52%","numerator":199000,"denominator":79100,"orders":["B01","B02","B03","B04","B05","B06","B07","B08"]},{"bucket":"2026-03","value":"18.41%","numerator":1789000,"denominator":97150,"orders":["C01","C02","C03","C04","C05","C06","C07","C08"]}],"verified":true}},"Average order value by channel in March":{"status":"answered","answer":"App · Average order value = 74.25 USD [Q1]\nWeb · Average order value = 123.90 USD [Q2]\nNet sales divided by completed orders, including fully refunded orders. Calculate after aggregating the whole group. [D1]","evidence":[{"id":"D1","title":"Average order value","text":"Net sales divided by completed orders, including fully refunded orders. Calculate after aggregating the whole group."},{"id":"Q1","title":"App","text":"App · Average order value = 74.25 USD","location":"Orders C02, C03, C04, C06"},{"id":"Q2","title":"Web","text":"Web · Average order value = 123.90 USD","location":"Orders C01, C05, C07, C08"}],"trace":{"retrieved":[{"id":"aov","match":"average order value","score":4.0625},{"id":"orders","match":"","score":0.5769},{"id":"gross_sales","match":"","score":0.1538}],"plan":{"metric":"aov","group":"channel","month":"2026-03","region":null,"channel":null},"route":"alias","sql":"SELECT channel AS bucket, SUM(gross_cents - refund_cents) AS n, 100 * COUNT(*) AS d,\n       GROUP_CONCAT(id) AS lineage FROM orders\nWHERE status = ? AND month = ?\nGROUP BY 1 ORDER BY 1","parameters":["paid","2026-03"],"rows":[{"bucket":"App","value":"74.25 USD","numerator":29700,"denominator":400,"orders":["C02","C03","C04","C06"]},{"bucket":"Web","value":"123.90 USD","numerator":49560,"denominator":400,"orders":["C01","C05","C07","C08"]}],"verified":true}},"Unique buyers in North":{"status":"answered","answer":"All · Distinct buyers = 3 [Q1]\nDistinct customer IDs with a completed order. A returning buyer counts once across the entire requested group. [D1]","evidence":[{"id":"D1","title":"Distinct buyers","text":"Distinct customer IDs with a completed order. A returning buyer counts once across the entire requested group."},{"id":"Q1","title":"All","text":"All · Distinct buyers = 3","location":"Orders A01, A02, A03, B01, B03, B04, C01, C02"}],"trace":{"retrieved":[{"id":"buyers","match":"unique buyers","score":4},{"id":"net_sales","match":"","score":0},{"id":"gross_sales","match":"","score":0}],"plan":{"metric":"buyers","group":"total","month":null,"region":"North","channel":null},"route":"alias","sql":"SELECT 'All' AS bucket, COUNT(DISTINCT buyer) AS n, 1 AS d,\n       GROUP_CONCAT(id) AS lineage FROM orders\nWHERE status = ? AND region = ?\nGROUP BY 1 ORDER BY 1","parameters":["paid","North"],"rows":[{"bucket":"All","value":"3","numerator":3,"denominator":1,"orders":["A01","A02","A03","B01","B03","B04","C01","C02"]}],"verified":true}},"Refund rate in West in January":{"status":"answered","answer":"All · Refund rate = undefined [Q1]\nRefunded dollars divided by gross sales across completed orders. Zero gross sales leaves the rate undefined. [D1]","evidence":[{"id":"D1","title":"Refund rate","text":"Refunded dollars divided by gross sales across completed orders. Zero gross sales leaves the rate undefined."},{"id":"Q1","title":"All","text":"All · Refund rate = undefined","location":"Orders A07"}],"trace":{"retrieved":[{"id":"refund_rate","match":"refund rate","score":4.0667},{"id":"orders","match":"","score":0.0769},{"id":"net_sales","match":"","score":0}],"plan":{"metric":"refund_rate","group":"total","month":"2026-01","region":"West","channel":null},"route":"alias","sql":"SELECT 'All' AS bucket, 100 * SUM(refund_cents) AS n, SUM(gross_cents) AS d,\n       GROUP_CONCAT(id) AS lineage FROM orders\nWHERE status = ? AND month = ? AND region = ?\nGROUP BY 1 ORDER BY 1","parameters":["paid","2026-01","West"],"rows":[{"bucket":"All","value":"undefined","numerator":0,"denominator":0,"orders":["A07"]}],"verified":true}},"How much revenue did we make?":{"status":"clarify","answer":"Choose net sales, gross sales, refund rate, average order value, completed orders or unique buyers.","evidence":[],"trace":{"retrieved":[{"id":"net_sales","match":"","score":0.5},{"id":"gross_sales","match":"","score":0.5},{"id":"orders","match":"","score":0.3333}]}}}</script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const records = JSON.parse($("#records").textContent);
+const local = location.protocol === "http:" && ["localhost","127.0.0.1"].includes(location.hostname);
+const select = $("#examples");
+const form = $("form");
+const input = $("input");
+function el(parent, tag, text, cls) {
+    const child = document.createElement(tag);
+    if (text !== undefined) child.textContent = text;
+    if (cls) child.className = cls;
+    parent.appendChild(child);
+    return child;
+}
+function card(parent, label) {
+    const c = el(parent, "article", undefined, "panel");
+    el(c, "h2", label);
+    return c;
+}
+function bar(parent, name, value, fraction, detail) {
+    const line = el(parent, "div", undefined, "row");
+    el(line,"span",name,"mono");
+    el(line,"strong",value,"mono tag");
+    if (detail) el(parent,"p",detail,"small");
+    const track = el(parent,"div",undefined,"bar");
+    el(track,"i").style.width = (100 * Math.max(0, Math.min(1, fraction))) + "%";
+}
+function analyze(container, trace) {
+    if (trace.rows) {
+        const panel = card(container, "Verified calculation");
+        el(panel,"p","SQL and Python agree on group membership and arithmetic.","small");
+        el(panel,"hr");
+        const max = Math.max(.001, ...trace.rows.map(r => parseFloat(r.value) || 0));
+        for (const r of trace.rows)
+            bar(panel, r.bucket, r.value, (parseFloat(r.value) || 0) / max,
+                r.numerator + " / " + r.denominator + " · " + r.orders.length + " orders");
+        const query = card(container, "Compiled SQL");
+        el(query,"pre",trace.sql);
+        el(query,"div",JSON.stringify(trace.parameters),"small mono");
+    } else {
+        const panel = card(container, "Retrieved metrics");
+        for (const hit of trace.retrieved) el(panel,"p",hit.id.replaceAll("_"," "),"mono");
+    }
+}
+function render(data) {
+    const root = $("#result");
+    root.replaceChildren();
+    const left = el(root,"div",undefined,"stack");
+    const right = el(root,"div",undefined,"stack");
+    const answer = card(left, data.status === "answered" ? "Grounded answer" : "More evidence needed");
+    const badge = el(answer,"div",undefined,"ribbon mono");
+    el(badge,"span",data.status,"tag");
+    el(badge,"span",local ? data.generation + " · " + data.duration_ms + " ms" : "recorded example");
+    el(answer,"div",data.answer,"answer");
+    if (data.model_summary) {
+        el(answer,"hr");
+        el(answer,"span","Model interpretation","label");
+        el(answer,"p",data.model_summary,"answer");
+    }
+    analyze(right,data.trace);
+    if (data.evidence.length) {
+        const refs = card(left,"Evidence · " + data.evidence.length);
+        for (const item of data.evidence) {
+            const article = el(refs,"div",undefined,"source");
+            const heading = el(article,"div",undefined,"inline");
+            el(heading,"span",item.id,"mono tag");
+            el(heading,"strong",item.title);
+            el(article,"p",item.text);
+            if (item.location) el(article,"div",item.location,"small mono");
+        }
+    }
+    const details = el(right,"details",undefined,"panel");
+    el(details,"summary","Inspect full trace");
+    el(details,"pre",JSON.stringify(data.trace,null,2));
+}
+let sequence = 0;
+async function run(question) {
+    const id = ++sequence;
+    $("#warning").textContent = "";
+    if (!local) return render(records[question]);
+    $("button").disabled = true;
+    $("#result").replaceChildren();
+    $("#warning").textContent = "Running query…";
+    try {
+        const res = await fetch("/ask", {method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({question})});
+        const data = await res.json();
+        if (sequence !== id) return;
+        if (!res.ok) throw Error(data.error);
+        $("#warning").textContent = "";
+        render(data);
+    } catch (e) {
+        if (sequence === id) $("#warning").textContent = e.message || "Unable to query the local pipeline.";
+    } finally {
+        if (sequence === id) $("button").disabled = false;
+    }
+}
+async function start() {
+    $("#mode").textContent = local ? "Local service" : "Offline replay";
+    $("#intro").textContent = local ? "Choose a metric, filter January–March 2026, then group by month, region or channel." : "Explore recorded pipeline results. Run python app.py serve in the repository to ask your own questions.";
+    $("#origin").textContent = local ? "Connected to the local Python pipeline" : "Precomputed locally, no network requests";
+    form.hidden = !local;
+    const questions = local ? await (await fetch("/examples")).json() : Object.keys(records);
+    for (const q of questions) select.add(new Option(q,q));
+    const choose = () => {input.value = select.value;run(input.value)};
+    select.addEventListener("change", choose);
+    form.addEventListener("submit", e => {e.preventDefault();run(input.value)});
+    choose();
+}
+start().catch(() => {$("#warning").textContent = "Could not load examples. Check the local service."});
+</script>
+</body>
+</html>
