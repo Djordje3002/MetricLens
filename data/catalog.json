@@ -1,0 +1,77 @@
+[
+  {
+    "id": "net_sales",
+    "label": "Net sales",
+    "aliases": [
+      "net sales",
+      "net revenue",
+      "after refunds",
+      "net turnover"
+    ],
+    "unit": "USD",
+    "definition": "Completed order value less refunds. Canceled orders contribute nothing. Refunds are assigned to the original order month."
+  },
+  {
+    "id": "gross_sales",
+    "label": "Gross sales",
+    "aliases": [
+      "gross sales",
+      "gross revenue",
+      "before refunds",
+      "gross turnover"
+    ],
+    "unit": "USD",
+    "definition": "Completed order value before refunds. Includes fully refunded orders and excludes canceled orders."
+  },
+  {
+    "id": "refund_rate",
+    "label": "Refund rate",
+    "aliases": [
+      "refund rate",
+      "refund share",
+      "refunded percentage",
+      "percentage refunded"
+    ],
+    "unit": "%",
+    "definition": "Refunded dollars divided by gross sales across completed orders. Zero gross sales leaves the rate undefined."
+  },
+  {
+    "id": "aov",
+    "label": "Average order value",
+    "aliases": [
+      "average order value",
+      "aov",
+      "mean order size",
+      "average basket",
+      "net per order"
+    ],
+    "unit": "USD",
+    "definition": "Net sales divided by completed orders, including fully refunded orders. Calculate after aggregating the whole group."
+  },
+  {
+    "id": "orders",
+    "label": "Completed orders",
+    "aliases": [
+      "completed orders",
+      "order count",
+      "how many orders",
+      "order volume",
+      "number of orders"
+    ],
+    "unit": "count",
+    "definition": "Count of completed orders. One order ID represents one purchase, regardless of refund amount."
+  },
+  {
+    "id": "buyers",
+    "label": "Distinct buyers",
+    "aliases": [
+      "distinct buyers",
+      "unique buyers",
+      "buyers",
+      "paying customers",
+      "unique customers"
+    ],
+    "unit": "count",
+    "definition": "Distinct customer IDs with a completed order. A returning buyer counts once across the entire requested group."
+  }
+]
