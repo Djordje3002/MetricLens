@@ -18,3 +18,10 @@ jobs:
       - run: python -m unittest discover -v
       - run: python app.py evaluate
       - run: python app.py ask
+      - name: Check example responses
+        run: |
+          python - <<'PY'
+          from preview import traces, encode
+          for q, row in traces().items():
+              print("DEMO=" + encode([q, row]))
+          PY
